@@ -1,0 +1,315 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+{% block title %}Melodia Admin{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        --melodia-bg: #101010;
+        --melodia-panel: #1c1c1c;
+        --melodia-blue: #417690;
+        --melodia-text: #eee;
+        --melodia-link: #447e9b
+    }
+
+    body {
+        background: var(--melodia-bg) !important;
+        color: var(--melodia-text) !important
+    }
+
+    #header {
+        background: #417690 !important
+    }
+
+    #branding h1,
+    #branding h1 a {
+        color: #fff !important;
+        font-weight: 500 !important
+    }
+
+    .module,
+    .dashboard .module {
+        background: #171717 !important;
+        border-color: #303030 !important
+    }
+
+    .module h2,
+    .module caption {
+        background: #417690 !important;
+        color: #fff !important
+    }
+
+    .module th,
+    .module td {
+        border-color: #2c2c2c !important
+    }
+
+    .module a {
+        color: var(--melodia-link) !important
+    }
+
+    .object-tools a {
+        background: #417690 !important
+    }
+
+    .breadcrumbs {
+        background: #181818 !important;
+        color: #bbb !important
+    }
+
+    .breadcrumbs a {
+        color: #75bce5 !important
+    }
+
+    .messagelist li {
+        background: #1b1b1b !important
+    }
+
+    .recent-actions {
+        background: #1b1b1b !important;
+        border: 1px solid #2c2c2c
+    }
+
+    .selector-chosen h2 {
+        background: #417690 !important
+    }
+
+    .submit-row {
+        background: #171717 !important;
+        border-color: #2c2c2c !important
+    }
+
+    input,
+    textarea,
+    select {
+        background: #111 !important;
+        color: #eee !important;
+        border-color: #3a3a3a !important
+    }
+
+    .help,
+    .helptext {
+        color: #999 !important
+    }
+
+    #nav-sidebar {
+        background: #151515 !important
+    }
+
+    .main {
+        background: #101010 !important
+    }
+
+    a:link,
+    a:visited {
+        color: #447e9b
+    }
+
+    .module h2 a {
+        color: #fff !important
+    }
+
+    /* Readability fixes only: keep Django admin layout/functionality unchanged. */
+    html,
+    body {
+        background: #101010 !important;
+        color: #f2f5f7 !important
+    }
+
+    body,
+    #container,
+    #content-main,
+    .main {
+        color: #f2f5f7 !important
+    }
+
+    #header {
+        background: #417690 !important;
+        color: #fff !important
+    }
+
+    #branding h1,
+    #branding h1 a,
+    #branding a {
+        color: #fff !important
+    }
+
+    #user-tools,
+    #user-tools a {
+        color: #fff !important
+    }
+
+    #nav-sidebar {
+        background: #151515 !important;
+        border-right: 1px solid #333 !important
+    }
+
+    #nav-sidebar a,
+    #nav-sidebar th,
+    #nav-sidebar td {
+        color: #e5e7eb !important
+    }
+
+    #nav-sidebar a:hover {
+        color: #fff !important;
+        background: #242424 !important
+    }
+
+    .module,
+    .dashboard .module,
+    .inline-group,
+    .form-row,
+    .submit-row {
+        background: #181818 !important;
+        color: #f2f5f7 !important;
+        border-color: #333 !important
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2 {
+        background: #417690 !important;
+        color: #fff !important
+    }
+
+    .module th,
+    .module td,
+    .results th,
+    .results td {
+        color: #f2f5f7 !important;
+        border-color: #333 !important
+    }
+
+    .module th a,
+    .module td a,
+    .results a,
+    #content a {
+        color: #64b5e3 !important
+    }
+
+    .module th a:hover,
+    .module td a:hover,
+    .results a:hover,
+    #content a:hover {
+        color: #9bd8ff !important
+    }
+
+    .dashboard .module table {
+        background: #181818 !important
+    }
+
+    .dashboard .module table tr:nth-child(odd),
+    .results tr:nth-child(odd) {
+        background: #181818 !important
+    }
+
+    .dashboard .module table tr:nth-child(even),
+    .results tr:nth-child(even) {
+        background: #202020 !important
+    }
+
+    .selector,
+    .selector-chosen {
+        background: #181818 !important;
+        border-color: #333 !important
+    }
+
+    .selector h2,
+    .selector-chosen h2 {
+        background: #417690 !important;
+        color: #fff !important
+    }
+
+    .selector select,
+    .selector-available select,
+    .selector-chosen select {
+        background: #111 !important;
+        color: #f2f5f7 !important;
+        border-color: #444 !important
+    }
+
+    label,
+    .required label,
+    .form-row label {
+        color: #f2f5f7 !important
+    }
+
+    .help,
+    .helptext,
+    .form-row .help,
+    .quiet {
+        color: #b8c0c8 !important
+    }
+
+    input,
+    textarea,
+    select {
+        background: #111 !important;
+        color: #f2f5f7 !important;
+        border: 1px solid #444 !important
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #64b5e3 !important;
+        outline: 0 !important
+    }
+
+    .object-tools a,
+    .submit-row input,
+    .button,
+    .deletelink {
+        color: #fff !important
+    }
+
+    .object-tools a {
+        background: #417690 !important
+    }
+
+    .button.default,
+    .submit-row input.default {
+        background: #417690 !important
+    }
+
+    .breadcrumbs {
+        background: #181818 !important;
+        color: #d5d9de !important;
+        border-bottom: 1px solid #333 !important
+    }
+
+    .breadcrumbs a {
+        color: #8fd0f5 !important
+    }
+
+    .messagelist li {
+        background: #1d2b1f !important;
+        color: #e9f7eb !important;
+        border-color: #3b6842 !important
+    }
+
+    .errornote,
+    .errorlist {
+        color: #ffb4b4 !important
+    }
+
+    .paginator,
+    .paginator a,
+    .paginator span {
+        color: #dfe5ea !important
+    }
+
+    .calendarbox,
+    .clockbox,
+    .calendar caption {
+        background: #181818 !important;
+        color: #fff !important;
+        border-color: #444 !important
+    }
+
+    .calendar td a {
+        color: #64b5e3 !important
+    }
+</style>
+{% endblock %}
+{% block branding %}<h1 id="site-name"><a href="{% url 'admin:index' %}">Melodia Administration</a></h1>{% endblock %}

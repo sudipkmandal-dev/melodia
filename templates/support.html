@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Help & Support - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell support-page"><button class="back-btn" onclick="return goBack(event);"><i
+            class="fa-solid fa-arrow-left"></i> Back</button>
+    <section class="support-hero">
+        <div><span class="premium-pill"><i class="fa-solid fa-headset"></i> MELODIA SUPPORT</span>
+            <h1>How can we help?</h1>
+            <p>Find answers, contact support, report an issue or share your experience with Melodia.</p>
+        </div>
+        <div class="support-hero-icon"><i class="fa-regular fa-circle-question"></i></div>
+    </section>
+    <section class="support-contact-grid"><a class="support-contact-card" href="mailto:support@melodia.example"><span><i
+                    class="fa-regular fa-envelope"></i></span>
+            <div>
+                <h3>Email Support</h3>
+                <p>Get help from our support team.</p><strong>support@melodia.example</strong>
+            </div>
+        </a><a class="support-contact-card" href="#contact-form"><span><i class="fa-regular fa-message"></i></span>
+            <div>
+                <h3>Contact Us</h3>
+                <p>Send your question or issue directly.</p><strong>Open contact form</strong>
+            </div>
+        </a>
+        <div class="support-contact-card"><span><i class="fa-regular fa-clock"></i></span>
+            <div>
+                <h3>Support Hours</h3>
+                <p>Mon - Sat</p><strong>9:00 AM - 8:00 PM</strong>
+            </div>
+        </div>
+    </section>
+    <section class="support-grid">
+        <div class="support-panel">
+            <div class="support-panel-title"><span><i class="fa-solid fa-life-ring"></i></span>
+                <div>
+                    <h2>Quick Help</h2>
+                    <p>Common questions about Melodia.</p>
+                </div>
+            </div>
+            <div class="faq-list">
+                <details>
+                    <summary>How do I create a playlist?</summary>
+                    <p>Open Playlists from the left panel, enter a playlist name and create it. You can then add songs
+                        from the playlist page or the three-dot menu in the player.</p>
+                </details>
+                <details>
+                    <summary>How do I add a song to favourites?</summary>
+                    <p>Use the heart icon on a song card or the heart button in the Now Playing panel.</p>
+                </details>
+                <details>
+                    <summary>How can I upgrade to Premium?</summary>
+                    <p>Open Premium - Upgrade from your profile menu or use the Melodia Premium card in the sidebar.</p>
+                </details>
+                <details>
+                    <summary>Why is a song not playing?</summary>
+                    <p>Check your internet connection, make sure the song has an audio file, and refresh the page if
+                        needed.</p>
+                </details>
+                <details>
+                    <summary>How do I remove a song from a playlist?</summary>
+                    <p>Open the playlist, find the song and use the Remove action.</p>
+                </details>
+            </div>
+        </div>
+        <div class="support-panel" id="contact-form">
+            <div class="support-panel-title"><span><i class="fa-solid fa-paper-plane"></i></span>
+                <div>
+                    <h2>Contact Support</h2>
+                    <p>Tell us what you need help with.</p>
+                </div>
+            </div>
+            <form class="support-form" method="post">{% csrf_token %}<input type="hidden" name="form_type"
+                    value="support">
+                <div class="support-form-row"><label>Name<input name="name" required
+                            value="{{ user.customer_profile.full_name|default:user.get_full_name|default:'' }}"></label><label>Email<input
+                            name="email" type="email" required value="{{ user.email|default:'' }}"></label></div>
+                <label>Topic<select name="topic" required>
+                        <option value="">Select a topic</option>
+                        <option value="account">Account &amp; Login</option>
+                        <option value="playback">Music Playback</option>
+                        <option value="playlist">Playlist</option>
+                        <option value="premium">Premium &amp; Billing</option>
+                        <option value="technical">Technical Issue</option>
+                        <option value="other">Other</option>
+                    </select></label><label>Message<textarea name="message" required rows=5
+                        placeholder="Describe your issue or question..."></textarea></label><button
+                    class="support-submit"><i class="fa-solid fa-paper-plane"></i> Send Request</button>
+            </form>
+        </div>
+    </section>
+    <section class="review-panel">
+        <div><span class="premium-pill"><i class="fa-solid fa-star"></i> YOUR FEEDBACK</span>
+            <h2>Rate your Melodia experience</h2>
+            <p>Your feedback helps us improve the music experience.</p>
+        </div>
+        <form class="rating-box" method="post">{% csrf_token %}<input type="hidden" name="form_type"
+                value="review"><input type="hidden" name="rating" id="supportRating" value="0">
+            <div class="stars" id="supportStars">{% for i in '12345' %}<button type="button"
+                    data-rating="{{ forloop.counter }}"><i class="fa-regular fa-star"></i></button>{% endfor %}
+            </div><textarea name="review" id="reviewText" rows=3 required
+                placeholder="Write a short review..."></textarea><button type="submit" class="review-submit">Submit
+                Review</button>
+        </form>
+    </section>
+</div>{% endblock %}{% block extra_js %}
+<script>
+    function setRating(n) {
+        document.getElementById('supportRating').value = n;
+        document.querySelectorAll('#supportStars button').forEach((b, i) => b.innerHTML = i < n ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>');
+    }
+
+    document.querySelectorAll('#supportStars button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            setRating(parseInt(this.dataset.rating, 10));
+        });
+    });
+</script>
+{% endblock %}

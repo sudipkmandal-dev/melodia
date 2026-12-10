@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Melodia - Home{% endblock %}
+{% block content %}
+<div class="page-shell home-page">
+    <section class="hero simple-hero">
+        <div class="simple-hero-content">
+            <span class="simple-hero-kicker"><i class="fa-solid fa-music"></i> MELODIA MUSIC</span>
+            <h1>Play Your Mood.</h1>
+            <p>Discover your favourite songs, create playlists and enjoy every moment with Melodia.</p>
+            <div class="hero-actions"><a class="hero-btn primary" href="#featured"
+                    onclick="document.getElementById('featured')?.scrollIntoView({behavior:'smooth'});return false;"><i
+                        class="fa-solid fa-play"></i> Start Listening</a><a class="hero-btn"
+                    href="{% url 'music:explore' %}" data-nav="true"><i class="fa-regular fa-compass"></i> Explore
+                    Music</a></div>
+        </div>
+        <div class="simple-hero-icon">
+            <div class="simple-hero-icon-glow"></div><i class="fa-solid fa-headphones-simple"></i>
+        </div>
+    </section>
+    {% include 'partials/song_section.html' with section_id='featured' title='Featured Playlists' see_url='music:featured' songs=featured_songs %}
+    {% include 'partials/song_section.html' with title='Trending Now' see_url='music:trending' songs=trending_songs %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Popular Artists</h2><a class="see-all" href="{% url 'music:artists' %}"
+                data-nav="true">See All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="artist-grid">{% for artist in artists %}<a class="artist-card"
+                href="{% url 'music:search' %}?q={{ artist.name|urlencode }}" data-nav="true">
+                <div class="artist-photo">{% if artist.image_source %}<img src="{{ artist.image_source }}">{% else
+                    %}<img src="https://placehold.co/400x400/111a2d/a855f7?text={{ artist.name|first }}">{% endif %}
+                </div>
+                <div class="artist-name">{{ artist.name }}</div>
+            </a>{% empty %}<div class="empty-state">No artists yet.</div>{% endfor %}</div>
+    </section>
+    {% include 'partials/song_section.html' with title='New Releases' see_url='music:new_releases' songs=new_releases %}
+    {% include 'partials/song_section.html' with title='Popular Songs' see_url='music:popular' songs=popular_songs %}
+    {% if recently_played %}{% include 'partials/song_section.html' with title='Recently Played' see_url='music:recent' songs=recently_played recent_mode=True %}{% endif %}
+</div>
+{% endblock %}

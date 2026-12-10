@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Notifications - Melodia{% endblock %}{% block content %}<div
+    class="page-shell"><button class="back-btn" onclick="return goBack(event);"><i class="fa-solid fa-arrow-left"></i>
+        Back</button>
+    <div class="page-header" style="display:flex;justify-content:space-between;gap:15px;align-items:end">
+        <div>
+            <h1>Notifications</h1>
+            <p>New songs, wishlist activity, offers, coupons, security and account activity.</p>
+        </div><button class="search-box button"
+            style="height:42px;padding:0 16px;border:0;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:700;cursor:pointer"
+            onclick="clearAllNotifications()">Clear All Notifications</button>
+    </div>
+    <div class="table-card" id="notificationPageList">{% for n in notifications %}<a
+            class="notification-item {% if not n.is_read %}unread{% endif %}" href="{{ n.url|default:'/' }}"
+            data-nav="true"><span class="ni-icon"><i
+                    class="fa-solid {% if n.notification_type == 'song' %}fa-music{% elif n.notification_type == 'offer' %}fa-tag{% elif n.notification_type == 'login' %}fa-shield-halved{% elif n.notification_type == 'wishlist' %}fa-heart{% else %}fa-bell{% endif %}"></i></span><span>
+                <div class="ni-title">{{ n.title }}</div>
+                <div class="ni-msg">{{ n.message }}</div>
+                <div class="ni-time">{{ n.created_at|timesince }} ago</div>
+            </span></a>{% empty %}<div class="np-empty">No notifications yet.</div>{% endfor %}</div>
+</div>{% endblock %}

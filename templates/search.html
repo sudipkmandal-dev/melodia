@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Search - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell">
+    <button class="back-btn" onclick="return goBack(event);">
+        <i class="fa-solid fa-arrow-left"></i> Back
+    </button>
+    <div class="page-header">
+        <h1>Search Music</h1>
+        <p>Find songs, artists and albums.</p>
+    </div>
+    <form class="search-box" method="get">
+        <input name="q" value="{{ q }}" autofocus placeholder="Search songs, artists, albums, genres...">
+        <button>Search</button>
+    </form>
+    {% if q %}
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Songs</h2>
+        </div>
+        <div class="collection-grid">
+            {% for song in songs %}
+            <div class="data-card">
+                <div class="music-cover" data-song-id="{{ song.id }}">
+                    {% if song.cover_source %}
+                    <img src="{{ song.cover_source }}">
+                    {% else %}
+                    <img src="https://placehold.co/500x500/111a2d/a855f7?text=Melodia">
+                    {% endif %}
+                    <button type="button" class="play-btn-overlay" data-song-id="{{ song.id }}"
+                        aria-label="Play {{ song.title }}">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+                <div class="music-title">{{ song.title }}</div>
+                <div class="music-artist">{{ song.artist.name|default:'Unknown' }}</div>
+            </div>
+            {% empty %}
+            <div class="empty-state">No songs found.</div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Artists</h2>
+        </div>
+        <div class="artist-grid">
+            {% for artist in artists %}
+            <a class="artist-card" href="?q={{ artist.name|urlencode }}" data-nav="true">
+                <div class="artist-photo">
+                    {% if artist.image_source %}
+                    <img src="{{ artist.image_source }}">
+                    {% else %}
+                    <img src="https://placehold.co/400x400/111a2d/a855f7?text={{ artist.name|first }}">
+                    {% endif %}
+                </div>
+                <div class="artist-name">{{ artist.name }}</div>
+            </a>
+            {% empty %}
+            <div class="empty-state">No artists found.</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.music-cover[data-song-id]').forEach(function (cover) {
+        cover.addEventListener('click', function (event) {
+            var id = parseInt(this.dataset.songId, 10);
+            playSong(event, id);
+        });
+    });
+
+    document.querySelectorAll('.play-btn-overlay[data-song-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            var id = parseInt(this.dataset.songId, 10);
+            playSong(event, id);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{{ playlist.name }} - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell playlist-detail-page">
+    <button class="back-btn" onclick="return goBack(event);">
+        <i class="fa-solid fa-arrow-left"></i> Back
+    </button>
+    <div class="playlist-detail-hero">
+        <div class="playlist-detail-art"><i class="fa-solid fa-music"></i></div>
+        <div>
+            <span class="library-kicker">PLAYLIST</span>
+            <h1>{{ playlist.name }}</h1>
+            <p>{{ playlist.songs.count }} songs • Your personal collection</p>
+            <button class="playlist-delete-btn" type="button" data-playlist-id="{{ playlist.id }}">
+                <i class="fa-solid fa-trash-can"></i> Delete Playlist
+            </button>
+        </div>
+    </div>
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Songs in this playlist</h2>
+                <p class="section-subtitle">Play, remove or manage your tracks.</p>
+            </div>
+        </div>
+        <div class="table-card playlist-song-table">
+            <table class="music-table">
+                <thead>
+                    <tr><th>#</th><th>Song</th><th>Artist</th><th>Action</th></tr>
+                </thead>
+                <tbody id="playlistSongsBody">
+                    {% for song in playlist.songs.all %}
+                    <tr id="playlist-song-{{ song.id }}">
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <button class="table-song-btn" data-song-id="{{ song.id }}">
+                                <span class="table-song-cover">
+                                    {% if song.cover_source %}
+                                    <img src="{{ song.cover_source }}">
+                                    {% else %}
+                                    <i class="fa-solid fa-music"></i>
+                                    {% endif %}
+                                </span>{{ song.title }}
+                            </button>
+                        </td>
+                        <td>{{ song.artist.name|default:'Unknown' }}</td>
+                        <td>
+                            <button class="remove-playlist-btn" data-playlist-id="{{ playlist.id }}"
+                                data-song-id="{{ song.id }}">
+                                <i class="fa-solid fa-trash-can"></i> Remove
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr id="playlist-empty-row">
+                        <td colspan="4"><div class="empty-state">No songs in this playlist yet.</div></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    function removeFromPlaylist(e, pid, sid) {
+        if (e) e.stopPropagation();
+        fetch(`/music/playlists/${pid}/remove/${sid}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        }).then(r => r.json()).then(d => {
+            if (d.success) {
+                document.getElementById(`playlist-song-${sid}`)?.remove();
+                showToast('Song removed from playlist');
+                const body = document.getElementById('playlistSongsBody');
+                if (body && !body.querySelector('tr[id^="playlist-song-"]')) {
+                    body.innerHTML = '<tr><td colspan="4"><div class="empty-state">No songs in this playlist yet. Use the three-dot menu on a song to add tracks.</div></td></tr>';
+                }
+            }
+        });
+    }
+
+    document.querySelectorAll('.playlist-delete-btn[data-playlist-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            deletePlaylist(event, parseInt(this.dataset.playlistId, 10));
+        });
+    });
+
+    document.querySelectorAll('.table-song-btn[data-song-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            playSong(event, parseInt(this.dataset.songId, 10));
+        });
+    });
+
+    document.querySelectorAll('.remove-playlist-btn[data-playlist-id][data-song-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            removeFromPlaylist(
+                event,
+                parseInt(this.dataset.playlistId, 10),
+                parseInt(this.dataset.songId, 10)
+            );
+        });
+    });
+</script>
+{% endblock %}

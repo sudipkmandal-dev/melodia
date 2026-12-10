@@ -1,0 +1,33 @@
+<section class="section" {% if section_id %} id="{{ section_id }}" {% endif %}>
+    <div class="section-header">
+        <h2 class="section-title">{{ title }}</h2><a class="see-all" href="{% url see_url %}" data-nav="true">See All <i
+                class="fa-solid fa-arrow-right"></i></a>
+    </div>{% if songs %}<div class="music-grid">{% for item in songs %}{% if recent_mode %}{% with song=item.song %}<div
+            class="music-card" data-song-id="{{ song.id }}">
+            <div class="music-cover">{% if song.cover_source %}<img src="{{ song.cover_source }}" alt="{{ song.title }}"
+                    loading="lazy">{% else %}<img src="https://placehold.co/500x500/111a2d/a855f7?text=Melodia"
+                    alt="Melodia" loading="lazy">{% endif %}<button type="button" class="play-btn-overlay"
+                    data-song-id="{{ song.id }}"
+                    aria-label="Play {{ song.title }}"><i class="fa-solid fa-play"></i></button><button
+                    data-fav="{{ song.id }}" data-fav-id="{{ song.id }}"
+                    class="song-fav-btn"
+                    style="position:absolute;left:10px;bottom:12px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer"><i
+                        class="fa-regular fa-heart"></i></button></div>
+            <div class="music-title">{{ song.title }}</div>
+            <div class="music-artist">{{ song.artist.name|default:'Unknown Artist' }}</div>
+        </div>{% endwith %}{% else %}<div class="music-card" data-song-id="{{ item.id }}">
+            <div class="music-cover">{% if item.cover_source %}<img src="{{ item.cover_source }}" alt="{{ item.title }}"
+                    loading="lazy">{% else %}<img src="https://placehold.co/500x500/111a2d/a855f7?text=Melodia"
+                    alt="Melodia" loading="lazy">{% endif %}<button type="button" class="play-btn-overlay"
+                    data-song-id="{{ item.id }}"
+                    aria-label="Play {{ item.title }}"><i class="fa-solid fa-play"></i></button><button
+                    data-fav="{{ item.id }}" data-fav-id="{{ item.id }}"
+                    class="song-fav-btn"
+                    style="position:absolute;left:10px;bottom:12px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer"><i
+                        class="fa-regular fa-heart"></i></button></div>
+            <div class="music-title">{{ item.title }}</div>
+            <div class="music-artist">{{ item.artist.name|default:'Unknown Artist' }}</div>
+        </div>{% endif %}{% endfor %}</div>{% else %}<div class="empty-state"><i class="fa-solid fa-music"></i>
+        <p style="margin-top:8px">No music available yet. Add songs from the Django Admin.</p>
+    </div>{% endif %}
+</section>

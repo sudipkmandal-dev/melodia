@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}My Library - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell library-page">
+  <button class="back-btn" onclick="return goBack(event);"><i class="fa-solid fa-arrow-left"></i> Back</button>
+  <div class="library-hero">
+    <div>
+      <span class="library-kicker"><i class="fa-solid fa-layer-group"></i> YOUR MUSIC SPACE</span>
+      <h1>Everything you love, in one place.</h1>
+      <p>Your favourites, listening history and playlists are organised for effortless listening.</p>
+    </div>
+    <div class="library-hero-icon"><i class="fa-solid fa-book-open"></i></div>
+  </div>
+
+  <section class="section library-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Recently Played</h2>
+        <p class="section-subtitle">Pick up where you left off.</p>
+      </div>
+      <a class="see-all" href="{% url 'music:recent' %}" data-nav="true">See All <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="recent-list library-recent-list">
+      {% for item in recent|slice:':8' %}
+      <div class="recent-row library-recent-row" data-song-id="{{ item.song.id }}">
+        <div class="recent-index">{{ forloop.counter|stringformat:'02d' }}</div>
+        <div class="recent-cover">
+          {% if item.song.cover_source %}
+          <img src="{{ item.song.cover_source }}" alt="{{ item.song.title }}">
+          {% else %}
+          <i class="fa-solid fa-music"></i>
+          {% endif %}
+        </div>
+        <div class="recent-info">
+          <div class="recent-title">{{ item.song.title }}</div>
+          <div class="recent-artist">{{ item.song.artist.name|default:'Unknown Artist' }}</div>
+        </div>
+        <div class="recent-played">{{ item.played_at|timesince }} ago</div>
+        <button class="recent-play" data-song-id="{{ item.song.id }}"><i class="fa-solid fa-play"></i></button>
+      </div>
+      {% empty %}
+      <div class="empty-state library-empty">
+        <i class="fa-regular fa-clock"></i>
+        <h3>No listening history yet</h3>
+        <p>Start playing songs and they will appear here.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section library-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Your Playlists</h2>
+        <p class="section-subtitle">Your personal collections, ready to play.</p>
+      </div>
+      <a class="see-all" href="{% url 'music:playlists' %}" data-nav="true">Manage <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="library-playlist-grid">
+      {% for p in playlists %}
+      <a class="library-playlist-card" href="{% url 'music:playlist_detail' p.id %}" data-nav="true">
+        <div class="playlist-art">
+          <span><i class="fa-solid fa-music"></i></span>
+          <span><i class="fa-solid fa-headphones"></i></span>
+          <span><i class="fa-solid fa-waveform-lines"></i></span>
+          <span><i class="fa-solid fa-star"></i></span>
+        </div>
+        <div class="library-playlist-info">
+          <h3>{{ p.name }}</h3>
+          <p>{{ p.songs.count }} songs</p>
+        </div>
+        <i class="fa-solid fa-arrow-up-right-from-square playlist-open-icon"></i>
+      </a>
+      {% empty %}
+      <div class="empty-state library-empty">
+        <i class="fa-solid fa-list"></i>
+        <h3>Create your first playlist</h3>
+        <p>Build a collection from any song on Melodia.</p>
+        <a class="hero-btn primary" href="{% url 'music:playlists' %}" data-nav="true">Create Playlist</a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section library-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Your Favorites</h2>
+        <p class="section-subtitle">Songs you have saved to your wishlist.</p>
+      </div>
+      <a class="see-all" href="{% url 'music:favorites' %}" data-nav="true">See All <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="collection-grid library-favorite-grid">
+      {% for fav in favorites|slice:':6' %}
+      <div class="data-card">
+        <div class="music-cover" data-song-id="{{ fav.song.id }}">
+          {% if fav.song.cover_source %}
+          <img src="{{ fav.song.cover_source }}" alt="{{ fav.song.title }}">
+          {% else %}
+          <div class="library-cover-fallback"><i class="fa-solid fa-music"></i></div>
+          {% endif %}
+          <button type="button" class="play-btn-overlay" data-song-id="{{ fav.song.id }}"><i class="fa-solid fa-play"></i></button>
+          <button data-fav="{{ fav.song.id }}" data-fav-id="{{ fav.song.id }}" class="library-fav-btn"><i class="fa-solid fa-heart"></i></button>
+        </div>
+        <div class="music-title">{{ fav.song.title }}</div>
+        <div class="music-artist">{{ fav.song.artist.name|default:'Unknown Artist' }}</div>
+      </div>
+      {% empty %}
+      <div class="empty-state library-empty">
+        <i class="fa-regular fa-heart"></i>
+        <h3>No favourites yet</h3>
+        <p>Tap the heart on any song to save it.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.recent-play[data-song-id]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      playSong(event, parseInt(this.dataset.songId, 10));
+    });
+  });
+
+  document.querySelectorAll('.music-cover[data-song-id]').forEach(function (cover) {
+    cover.addEventListener('click', function (event) {
+      playSong(event, parseInt(this.dataset.songId, 10));
+    });
+  });
+
+  document.querySelectorAll('.play-btn-overlay[data-song-id]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      playSong(event, parseInt(this.dataset.songId, 10));
+    });
+  });
+
+  document.querySelectorAll('.library-fav-btn[data-fav-id]').forEach(function (btn) {
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      toggleFavorite(event, parseInt(this.dataset.favId, 10));
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Playlists - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell playlists-page">
+    <button class="back-btn" onclick="return goBack(event);">
+        <i class="fa-solid fa-arrow-left"></i> Back
+    </button>
+    <div class="playlist-hero">
+        <div>
+            <span class="library-kicker"><i class="fa-solid fa-list"></i> YOUR PLAYLISTS</span>
+            <h1>Create the soundtrack to your day.</h1>
+            <p>Make a playlist, then add any song available on Melodia with one click.</p>
+        </div>
+        <div class="playlist-hero-icon"><i class="fa-solid fa-compact-disc"></i></div>
+    </div>
+    <form class="create-form premium-create-form" method="post" action="{% url 'music:create_playlist' %}">
+        {% csrf_token %}
+        <div class="create-input-wrap">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <input name="name" placeholder="Name your new playlist..." required>
+        </div>
+        <button><i class="fa-solid fa-plus"></i> Create Playlist</button>
+    </form>
+    <div class="playlist-list premium-playlist-list">
+        {% for p in playlists %}
+        <a class="playlist-card premium-playlist-card" href="{% url 'music:playlist_detail' p.id %}" data-nav="true">
+            <div class="playlist-card-art"><i class="fa-solid fa-music"></i></div>
+            <div>
+                <h3>{{ p.name }}</h3>
+                <p>{{ p.songs.count }} songs <span>•</span> Created {{ p.created_at|date:'d M Y' }}</p>
+            </div>
+            <button class="playlist-delete-btn" type="button" data-playlist-id="{{ p.id }}"
+                title="Delete playlist"><i class="fa-solid fa-trash-can"></i></button>
+            <i class="fa-solid fa-arrow-right playlist-card-arrow"></i>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fa-solid fa-list"></i>
+            <h3>No playlists yet</h3>
+            <p>Create one above and start adding songs.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.playlist-delete-btn[data-playlist-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            deletePlaylist(event, parseInt(this.dataset.playlistId, 10));
+        });
+    });
+</script>
+{% endblock %}

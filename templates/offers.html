@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Offers - Melodia{% endblock %}{% block content %}<div class="page-shell">
+    <button class="back-btn" onclick="return goBack(event);"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    <div class="page-header">
+        <h1>Melodia Offers</h1>
+        <p>Active promotions and member offers managed from the admin panel.</p>
+    </div>
+    <div class="playlist-list">{% for offer in offers %}<div class="playlist-card">
+            <div style="color:#a78bfa;font-size:12px;font-weight:800">{{ offer.discount_percent }}% OFF</div>
+            <h3 style="margin-top:7px">{{ offer.title }}</h3>
+            <p>{{ offer.description }}</p>
+            <p style="margin-top:10px">Valid until {{ offer.valid_until|date:'d M Y, H:i' }}</p>
+        </div>{% empty %}<div class="empty-state">No active offers right now.</div>{% endfor %}</div>
+</div>{% endblock %}

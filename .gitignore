@@ -1,0 +1,30 @@
+
+# Virtual Environment
+venv/
+env/
+musicenv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# Database
+*.sqlite3
+
+# Secret Files
+.env
+.env.*
+
+# Django Static Files
+staticfiles/
+
+# Uploaded Media
+media/
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db

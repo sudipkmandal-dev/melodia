@@ -1,0 +1,527 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Melodia - Play Your Mood{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/melodia.css' %}">
+</head>
+
+<body>
+  <nav class="navbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+    <a href="{% url 'home' %}" class="navbar-logo" data-nav="true"><i
+        class="fa-solid fa-headphones-simple logo-icon"></i><span class="logo-text">Melodia</span></a>
+    <div class="navbar-search"><i class="fa-solid fa-magnifying-glass search-icon"></i><input id="desktopSearch"
+        type="text" placeholder="Search songs, artists, albums, playlists..."><span class="shortcut">Ctrl + K</span>
+    </div>
+    <div class="navbar-right">
+      <button class="icon-btn mobile-search-btn" id="mobileSearchBtn" title="Search"><i
+          class="fa-solid fa-magnifying-glass"></i></button>
+      <button class="icon-btn" id="themeToggle" title="Toggle Theme"><i class="fa-solid fa-moon"
+          id="themeIcon"></i></button>
+      <div class="notification-wrapper"><button class="icon-btn" id="notificationBtn" title="Notifications"><i
+            class="fa-regular fa-bell"></i></button><span class="notification-badge" id="notificationBadge">{{ unread_notification_count|default:0 }}</span></div>
+      {% if user.is_authenticated %}<div class="profile-wrapper" onclick="toggleDropdown(event)">
+        <div class="profile-avatar">{{ user.customer_profile.first_name|default:user.first_name|default:user.username|first|upper }}</div>
+        <div class="profile-info"><span class="profile-name">{{ user.customer_profile.first_name|default:user.first_name|default:user.username }}</span><span
+            class="profile-plan"><i class="fa-solid fa-crown"></i> Premium</span></div><i
+          class="fa-solid fa-chevron-down profile-chevron"></i>
+      </div>{% else %}<div class="auth-buttons"><a href="{% url 'login' %}" class="btn-login">Login</a><a
+          href="{% url 'signup' %}" class="btn-signup">Sign Up</a></div>{% endif %}
+    </div>
+  </nav>
+  <div class="mobile-search-bar" id="mobileSearchBar">
+    <div class="mobile-search-wrapper"><i class="fa-solid fa-magnifying-glass mobile-search-icon"></i><input
+        id="mobileSearchInput" placeholder="Search songs, artists, albums..."></div>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="profile-dropdown" id="profileDropdown">
+    <a href="#" onclick="openProfileModal(event)"><i class="fa-regular fa-user"></i> My Profile</a>
+    <a href="{% url 'music:favorites' %}" data-nav="true"><i class="fa-regular fa-heart"></i> Favourite</a>
+    <a href="#" onclick="openSettingsModal(event)"><i class="fa-solid fa-sliders"></i> Settings</a>
+    <a href="{% url 'premium' %}" data-nav="true" class="premium-menu-item"><i class="fa-solid fa-crown"></i> Premium -
+      Upgrade</a>
+    <a href="{% url 'support' %}" data-nav="true"><i class="fa-regular fa-circle-question"></i> Help &amp; Support</a>
+    <div class="divider"></div><a href="#" onclick="openLogoutModal(event)"><i
+        class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+  {% endif %}
+  <div class="notification-panel" id="notificationPanel">
+    <div class="np-head">
+      <h3>Notifications</h3>
+      <div class="np-head-actions"><button onclick="markNotificationsRead()">Mark read</button><button
+          onclick="clearAllNotifications()">Clear all</button></div>
+    </div>
+    <div id="notificationList">{% if notifications %}{% for n in notifications %}<a
+        class="notification-item {% if not n.is_read %}unread{% endif %}" href="{{ n.url|default:'/' }}"
+        data-nav="true"><span class="ni-icon"><i
+            class="fa-solid {% if n.notification_type == 'song' %}fa-music{% elif n.notification_type == 'offer' %}fa-tag{% elif n.notification_type == 'login' %}fa-shield-halved{% elif n.notification_type == 'wishlist' %}fa-heart{% else %}fa-bell{% endif %}"></i></span><span>
+          <div class="ni-title">{{ n.title }}</div>
+          <div class="ni-msg">{{ n.message }}</div>
+          <div class="ni-time">{{ n.created_at|timesince }} ago</div>
+        </span></a>{% endfor %}{% else %}<div class="np-empty"><i class="fa-regular fa-bell-slash"></i><br><br>No
+        notifications yet.</div>{% endif %}</div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <main class="main-shell">
+    <div class="app-layout">
+      <aside class="sidebar" id="appSidebar">
+        <div class="sidebar-section"><a class="sidebar-link {% if request.path == '/' %}active{% endif %}"
+            href="{% url 'home' %}" data-nav="true"><i class="fa-solid fa-house"></i> Home</a><a
+            class="sidebar-link {% if '/music/explore/' in request.path %}active{% endif %}"
+            href="{% url 'music:explore' %}" data-nav="true"><i class="fa-solid fa-compass"></i> Explore</a><a
+            class="sidebar-link {% if '/music/search/' in request.path %}active{% endif %}"
+            href="{% url 'music:search' %}" data-nav="true"><i class="fa-solid fa-magnifying-glass"></i> Search</a><a
+            class="sidebar-link {% if '/music/library/' in request.path %}active{% endif %}"
+            href="{% url 'music:library' %}" data-nav="true"><i class="fa-solid fa-book-open"></i> Library</a></div>
+        <div class="sidebar-section">
+          <div class="sidebar-title">Your Music</div><a
+            class="sidebar-link {% if '/music/playlists/' in request.path %}active{% endif %}"
+            href="{% url 'music:playlists' %}" data-nav="true"><i class="fa-solid fa-list"></i> Playlists</a><a
+            class="sidebar-link {% if '/music/favorites/' in request.path %}active{% endif %}"
+            href="{% url 'music:favorites' %}" data-nav="true"><i class="fa-regular fa-heart"></i> Favorites</a><a
+            class="sidebar-link {% if '/music/recently-played/' in request.path %}active{% endif %}"
+            href="{% url 'music:recent' %}" data-nav="true"><i class="fa-regular fa-clock"></i> Recently Played</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-title">Browse By Genre</div>{% for genre in shell_genres %}<a
+            class="sidebar-link genre-link {% if '/music/genre/' in request.path and request.resolver_match.kwargs.genre_id == genre.id %}active{% endif %}"
+            href="{% url 'music:genre' genre.id %}" data-nav="true"><i
+              class="fa-solid {{ genre.icon|default:'fa-music' }}"></i> {{ genre.name }}</a>{% empty %}<span
+            class="sidebar-link"><i class="fa-solid fa-music"></i> Add genres from Admin</span>{% endfor %}<a
+            class="sidebar-link" href="{% url 'music:explore' %}" data-nav="true"><i class="fa-solid fa-plus"></i> More
+            genres</a>
+        </div>
+        {% if user.is_authenticated %}<div class="premium-card">
+          <h4><i class="fa-solid fa-crown" style="color:#fbbf24"></i> Melodia Premium</h4>
+          <p>Ad-free listening • Higher quality audio • More features</p><a href="{% url 'premium' %}"
+            class="btn-upgrade" data-nav="true">Explore Offers</a>
+        </div>{% endif %}
+      </aside>
+      <main class="main-content" id="mainContent">
+        <div id="pageContent">{% block content %}{% endblock %}</div>
+      </main>
+      <aside class="right-panel" id="rightPanel">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Now Playing</h3><i class="fa-solid fa-chart-simple" style="color:#8b5cf6"></i>
+          </div>
+          <div class="now-wrap">
+            <div id="rightCover" class="now-cover"><i class="fa-solid fa-headphones"></i></div>
+            <div class="right-actions"><button class="ctrl right-favorite" id="rightFavorite"
+                onclick="toggleCurrentFavorite(event)" title="Add to favorites"><i
+                  class="fa-regular fa-heart"></i></button><button class="ctrl right-more" id="rightMore"
+                onclick="togglePlaylistMenu(event)" title="Add to playlist"><i
+                  class="fa-solid fa-ellipsis-vertical"></i></button></div>
+            <div class="playlist-menu" id="playlistMenu">
+              <div class="playlist-menu-head"><span>Add to playlist</span><button type="button"
+                  onclick="closePlaylistMenu(event)"><i class="fa-solid fa-xmark"></i></button></div>
+              <div id="playlistMenuList">{% if shell_playlists %}{% for p in shell_playlists %}<button type="button"
+                  class="playlist-menu-item" data-playlist-id="{{ p.id }}"><span class="playlist-menu-icon"><i
+                      class="fa-solid fa-list"></i></span><span>{{ p.name }}</span><i
+                    class="fa-solid fa-plus"></i></button>{% endfor %}<a class="playlist-create-link"
+                  href="{% url 'music:playlists' %}" data-nav="true"><i class="fa-solid fa-plus"></i> Create new
+                  playlist</a>{% else %}<div class="playlist-menu-empty">Create a playlist first.</div><a
+                  class="playlist-create-link" href="{% url 'music:playlists' %}" data-nav="true"><i
+                    class="fa-solid fa-plus"></i> Create playlist</a>{% endif %}</div>
+            </div>
+          </div>
+          <div id="rightTitle" class="now-title">Select a song</div>
+          <div id="rightArtist" class="now-artist">Login and select a song to start listening</div>
+          <div class="progress-row"><span id="rightCurrent">0:00</span><input class="range" id="rightRange" type="range"
+              min="0" max="100" value="0"><span id="rightDuration">0:00</span></div>
+          <div class="player-controls"><button class="ctrl" onclick="previousSong()" title="Previous"><i
+                class="fa-solid fa-backward-step"></i></button><button class="ctrl main" onclick="togglePlayback()"
+              id="rightPlay"><i class="fa-solid fa-play"></i></button><button class="ctrl" onclick="nextSong()"
+              title="Next"><i class="fa-solid fa-forward-step"></i></button></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">More Music</h3><a class="see-all" href="{% url 'music:explore' %}"
+              data-nav="true">See All</a>
+          </div>
+          <div class="more-music">{% for song in shell_more_music %}<div class="mini-item"
+              data-song-id="{{ song.id }}">{% if song.cover_source %}<img class="mini-cover"
+                src="{{ song.cover_source }}" alt="">{% else %}<div class="mini-cover"></div>{% endif %}<div
+                class="mini-info">
+                <div class="mini-title">{{ song.title }}</div>
+                <div class="mini-artist">{{ song.artist.name|default:'Unknown Artist' }}</div>
+              </div><button class="mini-more-btn" type="button" data-song-id="{{ song.id }}"
+                title="Add to playlist"><i class="fa-solid fa-ellipsis-vertical"></i></button><i
+                class="fa-solid fa-play mini-play-icon" style="color:#8b5cf6;font-size:11px"></i></div>{% empty %}<div
+              class="empty-state">Add songs from Admin → Music → Songs.</div>{% endfor %}</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">Quick Links</h3>
+          </div><a class="quick-link" href="{% url 'music:albums' %}" data-nav="true"><i
+              class="fa-solid fa-compact-disc"></i> Albums</a><a class="quick-link" href="{% url 'music:artists' %}"
+            data-nav="true"><i class="fa-solid fa-microphone-lines"></i> Artists</a><a class="quick-link"
+            href="{% url 'offers' %}" data-nav="true"><i class="fa-solid fa-tag"></i> Offers & Coupons</a><a
+            class="quick-link" href="{% url 'notifications' %}" data-nav="true"><i class="fa-regular fa-bell"></i>
+            Notifications</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  {% if user.is_authenticated %}
+  <div class="modal-overlay" id="profileModal">
+    <div class="glass-modal">
+      <div class="modal-top">
+        <h2>My Profile</h2><button class="close-modal" onclick="closeProfileModal()"><i
+            class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="profile-card">
+        <div class="big-avatar">{{ user.customer_profile.first_name|default:user.first_name|default:user.username|first|upper }}</div>
+        <div>
+          <h3 style="color:var(--text);font:700 18px Outfit">{{ user.customer_profile.full_name|default:user.get_full_name|default:user.username }}</h3>
+          <p style="color:var(--muted);font-size:12px;margin-top:4px">{{ user.email }}</p>
+        </div>
+      </div>
+      <div class="profile-data">
+        <div class="profile-field"><small>Full Name</small><strong>{{ user.customer_profile.full_name|default:user.get_full_name|default:user.username }}</strong></div>
+        <div class="profile-field"><small>Email</small><strong>{{ user.email }}</strong></div>
+        <div class="profile-field"><small>Mobile</small><strong>{{ user.customer_profile.mobile|default:'Not provided' }}</strong></div>
+        <div class="profile-field"><small>Date of Birth</small><strong>{{ user.customer_profile.date_of_birth|date:'d M Y'|default:'Not provided' }}</strong></div>
+        <div class="profile-field" style="grid-column:1/-1"><small>Address</small><strong>{{ user.customer_profile.address|default:'Not provided' }}</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="settingsModal">
+    <div class="glass-modal">
+      <div class="modal-top">
+        <h2>Settings</h2><button class="close-modal" onclick="closeSettingsModal()"><i
+            class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <h4>Dark / Light Mode</h4>
+            <p>Switch the entire Melodia interface theme.</p>
+          </div><button class="switch" id="settingsThemeSwitch" onclick="toggleThemeFromSettings()"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Compact Mode</h4>
+            <p>Reduce card and section spacing.</p>
+          </div><button class="switch" data-setting="compact"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Autoplay Next</h4>
+            <p>Continue with the next queued track automatically.</p>
+          </div><button class="switch on" data-setting="autoplay"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Reduce Motion</h4>
+            <p>Minimize interface animations and transitions.</p>
+          </div><button class="switch" data-setting="motion"></button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Show Music Notifications</h4>
+            <p>Keep song, wishlist and offer alerts enabled.</p>
+          </div><button class="switch on" data-setting="notifications"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="logout-modal-overlay" id="logoutModal">
+    <div class="logout-modal">
+      <div class="modal-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+      <h3>Log out?</h3>
+      <p>Are you sure you want to log out of your Melodia account?</p>
+      <div class="modal-actions"><button class="modal-btn btn-cancel" onclick="closeLogoutModal()">Cancel</button><a
+          href="{% url 'logout' %}" class="modal-btn btn-confirm">Log Out</a></div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="fixed-player" id="fixedPlayer">
+    <div class="fp-song">
+      <div id="fpCover" class="fp-cover"><i class="fa-solid fa-headphones"></i></div>
+      <div style="min-width:0">
+        <div id="fpTitle" class="fp-title">Select a song</div>
+        <div id="fpArtist" class="fp-artist">Melodia</div>
+      </div>
+    </div>
+    <div class="fp-center"><span id="fpCurrent" class="fp-time">0:00</span><input id="fpRange" class="fp-progress"
+        type="range" min="0" max="100" value="0"><span id="fpDuration" class="fp-time">0:00</span></div>
+    <div class="fp-controls"><button type="button" onclick="toggleShuffle()" title="Shuffle"><i
+          class="fa-solid fa-shuffle"></i></button><button type="button" onclick="previousSong()" title="Previous"><i
+          class="fa-solid fa-backward-step"></i></button><button type="button" class="fp-play" id="fpPlay"
+        onclick="togglePlayback()" title="Play/Pause"><i class="fa-solid fa-play"></i></button><button type="button"
+        onclick="nextSong()" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+      <div class="volume-wrap"><i class="fa-solid fa-volume-low"></i><input id="volumeRange" type="range" min="0"
+          max="1" step="0.01" value="1" title="Volume"></div><button type="button" onclick="openFullPlayer()"
+        title="Full screen"><i class="fa-solid fa-expand"></i></button>
+    </div>
+  </div>
+  <div class="full-player" id="fullPlayer"><button class="full-close" onclick="closeFullPlayer()"><i
+        class="fa-solid fa-xmark"></i></button>
+<div class="full-inner"><img id="fullArt" class="full-art" src="{% static 'img/melodia-music-logo.svg' %}" alt="Melodia Music">
+      <div id="fullTitle" class="full-title">Select a song</div>
+      <div id="fullArtist" class="full-artist">Melodia</div>
+      <div class="progress-row"><span id="fullCurrent">0:00</span><input id="fullRange" class="range" type="range"
+          min="0" max="100" value="0"><span id="fullDuration">0:00</span></div>
+      <div class="player-controls"><button class="ctrl" onclick="previousSong()"><i
+            class="fa-solid fa-backward-step"></i></button><button class="ctrl main" onclick="togglePlayback()"
+          id="fullPlay"><i class="fa-solid fa-play"></i></button><button class="ctrl" onclick="nextSong()"><i
+            class="fa-solid fa-forward-step"></i></button></div>
+    </div>
+  </div>
+  <audio id="globalAudio" preload="metadata"></audio>
+  {{ player_queue_data|json_script:"melodiaQueue" }}
+  <script>const MELODIA_LOGO_URL = "{% static 'img/melodia-music-logo.svg' %}";</script>
+  <script id="melodiaAuth" type="application/json">{"authenticated": {% if user.is_authenticated %}true{% else %}false{% endif %}}</script>
+  <script>
+    const audio = document.getElementById('globalAudio');
+    let currentSong = null, queue = [], queueIndex = -1, shuffle = false;
+    let isAuthenticated = false;
+    try {
+      const authData = JSON.parse(document.getElementById('melodiaAuth')?.textContent || '{\"authenticated\":false}');
+      isAuthenticated = authData.authenticated === true;
+    } catch (e) {
+      isAuthenticated = false;
+    }
+    try { queue = JSON.parse(document.getElementById('melodiaQueue')?.textContent || '[]') } catch (e) { queue = [] }
+    function fmt(s) { s = Math.floor(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
+    function setCover(el, url, icon = true) { if (!el) return; if (url) { el.style.backgroundImage = `url("${url}")`; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.innerHTML = '' } else { el.style.backgroundImage = ''; el.innerHTML = icon ? '<i class="fa-solid fa-headphones"></i>' : '' } }
+    function syncSongUI() { if (!currentSong) return; setCover(document.getElementById('rightCover'), currentSong.cover); setCover(document.getElementById('fpCover'), currentSong.cover); const ra = document.getElementById('fullArt'); if (ra) { ra.onerror = function(){ this.onerror=null; this.src=MELODIA_LOGO_URL; }; ra.src = currentSong.cover || MELODIA_LOGO_URL; }['rightTitle', 'fpTitle', 'fullTitle'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = currentSong.title });['rightArtist', 'fpArtist', 'fullArtist'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = currentSong.artist }); const d = document.getElementById('fpDuration'); if (d) d.textContent = currentSong.duration || '0:00'; updateCurrentFavorite(); }
+    function startAudio() {
+      if (!currentSong || !currentSong.audio) {
+        console.warn('Melodia: this song has no playable audio URL.');
+        updatePlayIcons();
+        return;
+      }
+      audio.play().then(updatePlayIcons).catch(err => {
+        console.warn('Melodia playback:', err);
+        updatePlayIcons();
+      });
+    }
+
+    function setCurrentSong(song) {
+      if (!song || !song.audio) {
+        alert('This song does not have a valid audio file. Please add/upload an MP3, M4A or other browser-supported audio file from Django Admin.');
+        return false;
+      }
+      currentSong = song;
+      queueIndex = queue.findIndex(x => Number(x.id) === Number(song.id));
+      if (queueIndex < 0) {
+        queue.push(song);
+        queueIndex = queue.length - 1;
+      }
+      audio.pause();
+      audio.src = song.audio;
+      audio.load();
+      syncSongUI();
+      localStorage.setItem('melodia-current-song', JSON.stringify(song));
+      localStorage.setItem('melodia-current-time', '0');
+      startAudio();
+      return true;
+    }
+
+    function playSong(event, id) {
+      if (event) event.preventDefault();
+      if (!isAuthenticated) {
+        location.href = '/accounts/login/';
+        return;
+      }
+      const numericId = Number(id);
+      const queuedSong = queue.find(song => Number(song.id) === numericId);
+
+      // Start playback from the already-loaded queue immediately. This keeps
+      // the click inside the browser's user-gesture window and avoids autoplay
+      // failures caused by waiting for a fetch() response first.
+      if (queuedSong) {
+        if (!setCurrentSong(queuedSong)) return;
+      }
+
+      // Record the play server-side without blocking playback.
+      fetch(`/music/play/${numericId}/`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(async response => {
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.success) {
+            if (data.login_required) location.href = data.login_url || '/accounts/login/';
+            else if (!queuedSong) alert(data.error || 'Unable to load this song.');
+            return;
+          }
+          if (!queuedSong) setCurrentSong(data.song);
+        })
+        .catch(error => console.warn('Melodia play tracking failed:', error));
+    }
+    function togglePlayback() { if (!isAuthenticated) { location.href = '/accounts/login/'; return } if (!currentSong) return; if (audio.paused) startAudio(); else { audio.pause(); updatePlayIcons() } }
+    function updatePlayIcons() { const icon = audio.paused ? 'fa-play' : 'fa-pause';['fpPlay', 'fullPlay', 'rightPlay'].forEach(id => { const b = document.getElementById(id); if (b) b.innerHTML = `<i class="fa-solid ${icon}"></i>` }) }
+    function nextSong() {
+      if (!queue.length) return;
+      const i = shuffle ? Math.floor(Math.random() * queue.length) : (queueIndex + 1) % queue.length;
+      playSong(null, queue[i].id);
+    }
+    function previousSong() {
+      if (!queue.length) return;
+      const i = (queueIndex - 1 + queue.length) % queue.length;
+      playSong(null, queue[i].id);
+    }
+    function bindFavoriteStatuses() {
+      if (!isAuthenticated) return;
+      document.querySelectorAll('[data-fav]').forEach(btn => {
+        const id = btn.getAttribute('data-fav');
+        if (!id || btn.dataset.statusBound === '1') return;
+        btn.dataset.statusBound = '1';
+        fetch(`/music/favorite/${id}/status/`).then(r => r.json()).then(d => {
+          if (d.success) { btn.innerHTML = d.favorited ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>'; btn.classList.toggle('active', d.favorited) }
+        }).catch(() => { });
+      });
+    }
+    function toggleFavorite(e, id) { if (e) e.stopPropagation(); if (!isAuthenticated) { location.href = '/accounts/login/'; return } fetch(`/music/favorite/${id}/`, { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') } }).then(r => r.json()).then(d => { if (d.login_required) location.href = '/accounts/login/'; else if (d.success) { document.querySelectorAll(`[data-fav='${id}']`).forEach(b => { b.innerHTML = d.favorited ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>'; b.classList.toggle('active', d.favorited) }); if (currentSong && currentSong.id === id) updateFavoriteButton(d.favorited) } }) }
+    function updateFavoriteButton(f) { const b = document.getElementById('rightFavorite'); if (b) b.innerHTML = f ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>'; b?.classList.toggle('active', f) }
+    function updateCurrentFavorite() { if (!currentSong || !isAuthenticated) return; fetch(`/music/favorite/${currentSong.id}/status/`).then(r => r.json()).then(d => { if (d.success) updateFavoriteButton(d.favorited) }).catch(() => { }) }
+    function toggleCurrentFavorite(e) { if (e) e.stopPropagation(); if (!currentSong) { return } toggleFavorite(e, currentSong.id) }
+    function toggleShuffle() { shuffle = !shuffle }
+    function openFullPlayer() { document.getElementById('fullPlayer').classList.add('active') }
+    function closeFullPlayer() { document.getElementById('fullPlayer').classList.remove('active') }
+    audio.addEventListener('timeupdate', () => { let p = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;['fpRange', 'fullRange', 'rightRange'].forEach(id => { let e = document.getElementById(id); if (e) e.value = p });['fpCurrent', 'fullCurrent', 'rightCurrent'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = fmt(audio.currentTime) });['fpDuration', 'fullDuration', 'rightDuration'].forEach(id => { const e = document.getElementById(id); if (e && audio.duration) e.textContent = fmt(audio.duration) }); localStorage.setItem('melodia-current-time', String(audio.currentTime)); updatePlayIcons() });
+    audio.addEventListener('loadedmetadata', () => {
+      const duration = document.getElementById('fpDuration');
+      if (duration && Number.isFinite(audio.duration)) duration.textContent = fmt(audio.duration);
+    });
+    audio.addEventListener('error', () => {
+      const mediaError = audio.error;
+      console.warn('Melodia audio error:', mediaError?.code, mediaError?.message || 'Unable to load audio.');
+      updatePlayIcons();
+    });
+    audio.addEventListener('ended', () => { if (localStorage.getItem('melodia-autoplay') !== 'false') nextSong() });
+    ['fpRange', 'fullRange', 'rightRange'].forEach(id => document.getElementById(id)?.addEventListener('input', e => { if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration }));
+    document.getElementById('volumeRange')?.addEventListener('input', e => { audio.volume = Number(e.target.value); localStorage.setItem('melodia-volume', e.target.value) });
+    function closePlaylistMenu(e) { if (e) e.stopPropagation(); document.getElementById('playlistMenu')?.classList.remove('active'); }
+    function togglePlaylistMenu(e) { if (e) e.stopPropagation(); if (!currentSong) { return } document.getElementById('playlistMenu')?.classList.toggle('active'); }
+    function deletePlaylist(e, playlistId) { if (e) e.stopPropagation(); if (!isAuthenticated) return; if (!confirm('Delete this playlist? This will remove the playlist and its songs from your library.')) return; fetch(`/music/playlists/${playlistId}/delete/`, { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') } }).then(r => r.json()).then(d => { if (d.success) { showToast('Playlist deleted'); location.href = '/music/playlists/'; } else showToast('Could not delete playlist') }).catch(() => showToast('Could not delete playlist')); }
+    function addCurrentToPlaylist(e, playlistId) { if (e) e.stopPropagation(); if (!currentSong || !isAuthenticated) { if (!isAuthenticated) location.href = '/accounts/login/'; return } fetch(`/music/playlists/${playlistId}/add/${currentSong.id}/`, { method: 'GET', headers: { 'X-CSRFToken': getCookie('csrftoken') } }).then(r => r.json()).then(d => { if (d.success) { showToast('Added to playlist'); closePlaylistMenu(); } }).catch(() => showToast('Could not add to playlist')); }
+    function openSongPlaylistMenu(e, songId) { if (e) e.stopPropagation(); if (!isAuthenticated) { location.href = '/accounts/login/'; return } const list = document.getElementById('playlistMenuList'); if (!list) return; const items = list.querySelectorAll('.playlist-menu-item'); for (let i = 0; i < items.length; i++) { const btn = items[i]; btn.removeAttribute('data-song-action'); btn.setAttribute('data-song-action', '1'); if (!btn.getAttribute('data-playlist-id')) { btn.setAttribute('data-playlist-id', '0'); } } document.getElementById('playlistMenu')?.classList.add('active'); currentSong = Object.assign({}, currentSong || {}, { id: songId }); }
+    function addSongToPlaylist(e, playlistId) { if (e) e.stopPropagation(); const id = currentSong?.id; if (!id || !playlistId) return; fetch(`/music/playlists/${playlistId}/add/${id}/`).then(r => r.json()).then(d => { if (d.success) { showToast('Added to playlist'); closePlaylistMenu(); } }); }
+    function showToast(message) { let t = document.getElementById('melodiaToast'); if (!t) { t = document.createElement('div'); t.id = 'melodiaToast'; t.className = 'melodia-toast'; document.body.appendChild(t) } t.textContent = message; t.classList.add('show'); clearTimeout(window.__melodiaToast); window.__melodiaToast = setTimeout(() => t.classList.remove('show'), 1800); }
+    function toggleDropdown(e) { e.stopPropagation(); document.getElementById('profileDropdown')?.classList.toggle('active') }
+    function openProfileModal(e) { e?.preventDefault(); document.getElementById('profileDropdown')?.classList.remove('active'); document.getElementById('profileModal')?.classList.add('active') }
+    function closeProfileModal() { document.getElementById('profileModal')?.classList.remove('active') }
+    function openSettingsModal(e) { e?.preventDefault(); document.getElementById('profileDropdown')?.classList.remove('active'); document.getElementById('settingsModal')?.classList.add('active'); syncSettingsUI() }
+    function closeSettingsModal() { document.getElementById('settingsModal')?.classList.remove('active') }
+    function openLogoutModal(e) { e?.preventDefault(); document.getElementById('logoutModal')?.classList.add('active') }
+    function closeLogoutModal() { document.getElementById('logoutModal')?.classList.remove('active') }
+    const theme = document.getElementById('themeToggle'), themeIcon = document.getElementById('themeIcon');
+    function applyTheme(light) { document.body.classList.toggle('light-mode', light); themeIcon?.classList.toggle('fa-moon', !light); themeIcon?.classList.toggle('fa-sun', light); localStorage.setItem('melodia-theme', light ? 'light' : 'dark'); document.getElementById('settingsThemeSwitch')?.classList.toggle('on', light) }
+    applyTheme(localStorage.getItem('melodia-theme') === 'light'); theme?.addEventListener('click', () => applyTheme(!document.body.classList.contains('light-mode'))); function toggleThemeFromSettings() { applyTheme(!document.body.classList.contains('light-mode')) }
+    function syncSettingsUI() { document.querySelectorAll('[data-setting]').forEach(b => { const key = 'melodia-' + b.dataset.setting; b.classList.toggle('on', localStorage.getItem(key) === 'true' || (b.dataset.setting === 'autoplay' && localStorage.getItem(key) !== 'false') || (b.dataset.setting === 'notifications' && localStorage.getItem(key) !== 'false')) }) }
+    document.querySelectorAll('[data-setting]').forEach(b => b.addEventListener('click', () => { const key = 'melodia-' + b.dataset.setting; const next = !b.classList.contains('on'); b.classList.toggle('on', next); localStorage.setItem(key, String(next)); if (b.dataset.setting === 'compact') document.body.classList.toggle('compact-mode', next); if (b.dataset.setting === 'motion') document.body.classList.toggle('reduce-motion', next) }));
+    function searchNow(v) { v = v.trim(); if (v) navigateApp(`/music/search/?q=${encodeURIComponent(v)}`) } document.getElementById('desktopSearch')?.addEventListener('keydown', e => { if (e.key === 'Enter') searchNow(e.target.value) }); document.getElementById('mobileSearchInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') searchNow(e.target.value) }); document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('desktopSearch')?.focus() } });
+    const msb = document.getElementById('mobileSearchBar'); document.getElementById('mobileSearchBtn')?.addEventListener('click', () => { msb?.classList.toggle('active'); setTimeout(() => document.getElementById('mobileSearchInput')?.focus(), 50) }); const sidebar = document.getElementById('appSidebar'); document.getElementById('mobileMenuBtn')?.addEventListener('click', () => { sidebar?.classList.toggle('mobile-open'); document.getElementById('sidebarBackdrop')?.classList.toggle('active') }); document.getElementById('sidebarBackdrop')?.addEventListener('click', () => { sidebar?.classList.remove('mobile-open'); document.getElementById('sidebarBackdrop')?.classList.remove('active') });
+    const np = document.getElementById('notificationPanel'); document.getElementById('notificationBtn')?.addEventListener('click', e => { e.stopPropagation(); np?.classList.toggle('active') });
+    function markNotificationsRead() { fetch('/notifications/read-all/', { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') } }).then(() => { const b = document.getElementById('notificationBadge'); if (b) b.textContent = '0'; document.querySelectorAll('.notification-item.unread').forEach(x => x.classList.remove('unread')) }) }
+    function clearAllNotifications() { fetch('/notifications/clear-all/', { method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken') } }).then(() => { const list = document.getElementById('notificationList'); if (list) list.innerHTML = '<div class="np-empty"><i class="fa-regular fa-bell-slash"></i><br><br>No notifications yet.</div>'; const b = document.getElementById('notificationBadge'); if (b) b.textContent = '0'; const pageList = document.getElementById('notificationPageList'); if (pageList) pageList.innerHTML = '<div class="np-empty">No notifications yet.</div>' }) }
+    function getCookie(name) { let v = `; ${document.cookie}`.split(`; ${name}=`); return v.length === 2 ? v.pop().split(';').shift() : '' }
+    async function navigateApp(url, push = true) { try { const main = document.getElementById('mainContent'); if (main) sessionStorage.setItem('melodia-scroll:' + location.href, String(main.scrollTop)); const res = await fetch(url, { headers: { 'X-Melodia-Navigation': '1' } }); if (!res.ok) { location.href = url; return } const html = await res.text(); const doc = new DOMParser().parseFromString(html, 'text/html'); const next = doc.querySelector('#pageContent'); const current = document.querySelector('#pageContent'); if (!next || !current) { location.href = url; return } current.innerHTML = next.innerHTML; if (push) history.pushState({ url }, '', url); document.title = doc.title; updateActiveNav(url); closeMobileSidebar(); np?.classList.remove('active'); document.getElementById('profileDropdown')?.classList.remove('active'); closePlaylistMenu(); bindDynamicContent(); bindFavoriteStatuses(); requestAnimationFrame(() => { const target = document.getElementById('mainContent'); if (target) { const saved = Number(sessionStorage.getItem('melodia-scroll:' + location.href) || 0); target.scrollTo({ top: saved, behavior: 'auto' }); } }); } catch (err) { location.href = url } }
+    function goBack(event) { if (event) event.preventDefault(); if (history.length > 1) { history.back(); } else { navigateApp('/'); } return false; }
+    function updateActiveNav(url) { document.querySelectorAll('.sidebar-link').forEach(a => a.classList.remove('active')); let match = [...document.querySelectorAll('.sidebar-link')].find(a => a.getAttribute('href') === url || a.getAttribute('href') === url.split('?')[0]); if (!match) { match = [...document.querySelectorAll('.sidebar-link')].find(a => a.getAttribute('href') && url.startsWith(a.getAttribute('href')) && a.getAttribute('href') != '/') } match?.classList.add('active') }
+    function closeMobileSidebar() { sidebar?.classList.remove('mobile-open'); document.getElementById('sidebarBackdrop')?.classList.remove('active') }
+    function bindDynamicContent() {
+      document.querySelectorAll('[data-nav="true"]').forEach(a => {
+        if (a.dataset.bound) return;
+        a.dataset.bound = '1';
+        a.addEventListener('click', e => {
+          const href = a.getAttribute('href');
+          if (!href || href.startsWith('#') || a.target === '_blank') return;
+          e.preventDefault();
+          navigateApp(href)
+        })
+      });
+      document.querySelectorAll('.playlist-menu-item[data-playlist-id]').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function (event) {
+          event.stopPropagation();
+          if (this.dataset.songAction === '1') {
+            addSongToPlaylist(event, parseInt(this.dataset.playlistId, 10));
+          } else {
+            addCurrentToPlaylist(event, parseInt(this.dataset.playlistId, 10));
+          }
+        });
+      });
+      document.querySelectorAll('.mini-item[data-song-id]').forEach(item => {
+        if (item.dataset.bound) return;
+        item.dataset.bound = '1';
+        item.addEventListener('click', function (event) {
+          if (event.target.closest('.mini-more-btn')) return;
+          playSong(event, parseInt(this.dataset.songId, 10));
+        });
+      });
+
+      // Home page song cards are loaded dynamically, so bind their play
+      // buttons here as well. The previous code only handled sidebar items.
+      document.querySelectorAll('.music-card .play-btn-overlay[data-song-id]').forEach(btn => {
+        if (btn.dataset.playBound) return;
+        btn.dataset.playBound = '1';
+        btn.addEventListener('click', function (event) {
+          event.stopPropagation();
+          playSong(event, Number(this.dataset.songId));
+        });
+      });
+      document.querySelectorAll('.mini-more-btn[data-song-id]').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function (event) {
+          event.stopPropagation();
+          openSongPlaylistMenu(event, parseInt(this.dataset.songId, 10));
+        });
+      });
+    }
+    // Global delegated handlers keep playback/favorites working after AJAX page navigation.
+    document.addEventListener('click', function(event) {
+      const fav = event.target.closest('[data-fav-id], [data-fav]');
+      if (fav) {
+        event.preventDefault();
+        event.stopPropagation();
+        const id = Number(fav.dataset.favId || fav.dataset.fav);
+        if (id) toggleFavorite(event, id);
+        event.stopImmediatePropagation();
+        return;
+      }
+      const playTarget = event.target.closest('[data-song-id]');
+      if (playTarget && !event.target.closest('.mini-more-btn') && !event.target.closest('[data-fav-id], [data-fav]') && (playTarget.classList.contains('play-btn-overlay') || playTarget.classList.contains('recent-play') || playTarget.classList.contains('table-song-btn') || playTarget.classList.contains('music-cover') || playTarget.classList.contains('recent-row') || playTarget.classList.contains('mini-item'))) {
+        event.preventDefault();
+        playSong(event, Number(playTarget.dataset.songId));
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    document.addEventListener('click', e => {
+      const deleteButton = e.target.closest('.playlist-delete-btn[data-playlist-id]');
+      if (deleteButton) {
+        e.preventDefault();
+        e.stopPropagation();
+        const playlistId = Number(deleteButton.dataset.playlistId);
+        if (playlistId) deletePlaylist(e, playlistId);
+        return;
+      }
+      const d = document.getElementById('profileDropdown');
+      if (d && !d.contains(e.target) && !document.querySelector('.profile-wrapper')?.contains(e.target)) d.classList.remove('active');
+      if (np && !np.contains(e.target) && !document.getElementById('notificationBtn')?.contains(e.target)) np.classList.remove('active');
+      const pm = document.getElementById('playlistMenu');
+      if (pm && !pm.contains(e.target) && !document.getElementById('rightMore')?.contains(e.target)) pm.classList.remove('active');
+    });
+    window.addEventListener('popstate', () => navigateApp(location.href, false));
+    document.addEventListener('DOMContentLoaded', () => { bindDynamicContent(); if (localStorage.getItem('melodia-compact') === 'true') document.body.classList.add('compact-mode'); if (localStorage.getItem('melodia-motion') === 'true') document.body.classList.add('reduce-motion'); const savedVol = localStorage.getItem('melodia-volume'); if (savedVol !== null) { audio.volume = Number(savedVol); const vr = document.getElementById('volumeRange'); if (vr) vr.value = savedVol } syncSettingsUI(); bindFavoriteStatuses(); });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
+

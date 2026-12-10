@@ -1,0 +1,76 @@
+{% extends 'base.html' %}{% block title %}Premium - Melodia{% endblock %}{% block content %}
+<div class="page-shell premium-page"><button class="back-btn" onclick="return goBack(event);"><i
+            class="fa-solid fa-arrow-left"></i> Back</button>
+    <section class="premium-landing">
+        <div class="premium-landing-copy"><span class="premium-pill"><i class="fa-solid fa-crown"></i> MELODIA
+                PREMIUM</span>
+            <h1>Music, without limits.</h1>
+            <p>Enjoy an uninterrupted listening experience with richer quality, smarter playlists and a cleaner music
+                space.</p>
+            <div class="premium-checks"><span><i class="fa-solid fa-circle-check"></i> Ad-free listening</span><span><i
+                        class="fa-solid fa-circle-check"></i> High quality audio</span><span><i
+                        class="fa-solid fa-circle-check"></i> Unlimited playlists</span><span><i
+                        class="fa-solid fa-circle-check"></i> Premium experience</span></div>
+        </div>
+        <div class="premium-visual">
+            <div class="premium-orbit orbit-one"></div>
+            <div class="premium-orbit orbit-two"></div>
+            <div class="premium-crown"><i class="fa-solid fa-crown"></i></div>
+        </div>
+    </section>
+    <section class="pricing-section">
+        <div class="section-header centered-header">
+            <div><span class="library-kicker">CHOOSE YOUR PLAN</span>
+                <h2 class="section-title">Simple plans for every listener</h2>
+                <p class="section-subtitle">Pick a plan and upgrade whenever you are ready.</p>
+            </div>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card"><span class="price-label">Monthly</span>
+                <h3>Melodia Plus</h3>
+                <div class="price">₹99 <small>/ month</small></div>
+                <ul>
+                    <li>Ad-free listening</li>
+                    <li>High quality audio</li>
+                    <li>Unlimited playlists</li>
+                    <li>All music features</li>
+                </ul><button onclick="showToast('Monthly plan selected')">Choose Monthly</button>
+            </div>
+            <div class="price-card featured-price">
+                <div class="popular-ribbon">POPULAR</div><span class="price-label">Yearly</span>
+                <h3>Melodia Premium</h3>
+                <div class="price">₹799 <small>/ year</small></div>
+                <ul>
+                    <li>Everything in Plus</li>
+                    <li>Priority support</li>
+                    <li>Premium listening experience</li>
+                    <li>Best value</li>
+                </ul><button onclick="showToast('Yearly plan selected')">Upgrade to Premium</button>
+            </div>
+            <div class="price-card"><span class="price-label">Student</span>
+                <h3>Melodia Student</h3>
+                <div class="price">₹59 <small>/ month</small></div>
+                <ul>
+                    <li>Ad-free listening</li>
+                    <li>High quality audio</li>
+                    <li>Unlimited playlists</li>
+                    <li>Student-friendly pricing</li>
+                </ul><button onclick="showToast('Student plan selected')">Choose Student</button>
+            </div>
+        </div>
+    </section>
+    <section class="premium-benefits">
+        <div><i class="fa-solid fa-shield-heart"></i>
+            <h3>Made for your music</h3>
+            <p>Your listening experience stays focused and distraction-free.</p>
+        </div>
+        <div><i class="fa-solid fa-sliders"></i>
+            <h3>More control</h3>
+            <p>Build playlists and organise your favourite songs your way.</p>
+        </div>
+        <div><i class="fa-solid fa-headset"></i>
+            <h3>Priority help</h3>
+            <p>Reach the Melodia support team whenever you need assistance.</p>
+        </div>
+    </section>
+</div>{% endblock %}

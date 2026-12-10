@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} - Melodia{% endblock %}
+{% block content %}
+<div class="page-shell">
+    <button class="back-btn" onclick="return goBack(event);"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    <div class="page-header">
+        <h1>{{ page_title }}</h1>
+        <p>Explore and play your music collection. Click any track to start the player.</p>
+    </div>
+
+    {% if collection_type == 'albums' %}
+    <div class="collection-grid">
+        {% for album in albums %}
+        <div class="data-card">
+            <div class="music-cover">
+                {% if album.cover_image %}
+                <img src="{{ album.cover_image.url }}">
+                {% else %}
+                <img src="https://placehold.co/500x500/111a2d/a855f7?text=Album">
+                {% endif %}
+            </div>
+            <div class="music-title">{{ album.title }}</div>
+            <div class="music-artist">{{ album.artist.name|default:'Various' }}</div>
+        </div>
+        {% empty %}
+        <div class="empty-state">No albums available.</div>
+        {% endfor %}
+    </div>
+
+    {% elif collection_type == 'artists' %}
+    <div class="artist-grid">
+        {% for artist in artists %}
+        <a class="artist-card" href="{% url 'music:search' %}?q={{ artist.name|urlencode }}">
+            <div class="artist-photo">
+                {% if artist.image_source %}
+                <img src="{{ artist.image_source }}">
+                {% else %}
+                <img src="https://placehold.co/400x400/111a2d/a855f7?text={{ artist.name|first }}">
+                {% endif %}
+            </div>
+            <div class="artist-name">{{ artist.name }}</div>
+        </a>
+        {% empty %}
+        <div class="empty-state">No artists available.</div>
+        {% endfor %}
+    </div>
+
+    {% elif collection_type == 'recent' %}
+    <div class="recent-list">
+        {% for item in recent %}
+        <div class="recent-row" data-song-id="{{ item.song.id }}">
+            <div class="recent-index">{{ forloop.counter }}</div>
+            <div class="recent-cover">
+                {% if item.song.cover_source %}
+                <img src="{{ item.song.cover_source }}" alt="{{ item.song.title }}" loading="lazy">
+                {% else %}
+                <i class="fa-solid fa-music"></i>
+                {% endif %}
+            </div>
+            <div class="recent-info">
+                <div class="recent-title">{{ item.song.title }}</div>
+                <div class="recent-artist">{{ item.song.artist.name|default:'Unknown Artist' }}</div>
+            </div>
+            <div class="recent-played">{{ item.played_at|timesince }} ago</div>
+            <button type="button" class="recent-play" data-song-id="{{ item.song.id }}"
+                aria-label="Play {{ item.song.title }}"><i class="fa-solid fa-play"></i></button>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fa-regular fa-clock"></i>
+            <p style="margin-top:8px">No recently played songs.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="collection-grid">
+        {% for song in songs %}
+        <div class="data-card">
+            <div class="music-cover" data-song-id="{{ song.id }}">
+                {% if song.cover_source %}
+                <img src="{{ song.cover_source }}" alt="{{ song.title }}" loading="lazy">
+                {% else %}
+                <img src="https://placehold.co/500x500/111a2d/a855f7?text=Melodia" alt="Melodia" loading="lazy">
+                {% endif %}
+                <button type="button" class="play-btn-overlay" data-song-id="{{ song.id }}"
+                    aria-label="Play {{ song.title }}"><i class="fa-solid fa-play"></i></button>
+                {% if user.is_authenticated %}
+                <button data-fav="{{ song.id }}" data-fav-id="{{ song.id }}"
+                    style="position:absolute;left:10px;bottom:12px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer"><i
+                        class="fa-regular fa-heart"></i></button>
+                {% endif %}
+            </div>
+            <div class="music-title">{{ song.title }}</div>
+            <div class="music-artist">{{ song.artist.name|default:'Unknown Artist' }}</div>
+        </div>
+        {% empty %}
+        <div class="empty-state">No songs available.</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.recent-play[data-song-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            playSong(event, parseInt(this.dataset.songId, 10));
+        });
+    });
+
+    document.querySelectorAll('.music-cover[data-song-id]').forEach(function (cover) {
+        cover.addEventListener('click', function (event) {
+            playSong(event, parseInt(this.dataset.songId, 10));
+        });
+    });
+
+    document.querySelectorAll('.play-btn-overlay[data-song-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            playSong(event, parseInt(this.dataset.songId, 10));
+        });
+    });
+
+    document.querySelectorAll('button[data-fav-id]').forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            toggleFavorite(event, parseInt(this.dataset.favId, 10));
+        });
+    });
+</script>
+{% endblock %}
